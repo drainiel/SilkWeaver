@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Recompiles the decompiled BossRush mod against the game's own Managed/ assemblies.
+    BepInEx and HarmonyLib are replaced by the in-assembly shim in Compat/ (namespace BossRush.Compat).
+    The output (build/BossRush.dll) is merged into Assembly-CSharp.dll by SilkWeaver.
+  -->
+  <PropertyGroup>
+    <AssemblyName>BossRush</AssemblyName>
+    <RootNamespace />
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Optimize>true</Optimize>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <!-- Compile against the game's mscorlib instead of the netstandard reference pack, so every
+         BCL reference resolves exactly like Assembly-CSharp's own references. -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <AddAdditionalExplicitAssemblyReferences>false</AddAdditionalExplicitAssemblyReferences>
+    <GameManaged>$(MSBuildThisFileDirectory)../../input/Managed/</GameManaged>
+    <OutDir>$(MSBuildThisFileDirectory)../../build/</OutDir>
+    <NoWarn>$(NoWarn);CS0162;CS0168;CS0219;CS0414;CS0649;CS0169;CS8981;CS1998;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="src/**/*.json;src/**/*.png" />
+    <EmbeddedResource Include="src/BossRush.Assets.yourewinner.png" LogicalName="BossRush.Assets.yourewinner.png" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.de.json" LogicalName="BossRush.Text.de.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.en.json" LogicalName="BossRush.Text.en.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.es.json" LogicalName="BossRush.Text.es.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.fr.json" LogicalName="BossRush.Text.fr.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.it.json" LogicalName="BossRush.Text.it.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.ja.json" LogicalName="BossRush.Text.ja.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.ko.json" LogicalName="BossRush.Text.ko.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.pt.json" LogicalName="BossRush.Text.pt.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.ru.json" LogicalName="BossRush.Text.ru.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.zh.json" LogicalName="BossRush.Text.zh.json" WithCulture="false" />
+    <EmbeddedResource Include="src/BossRush.Text.zh_tw.json" LogicalName="BossRush.Text.zh_tw.json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(GameManaged)mscorlib.dll" Private="false" />
+    <Reference Include="$(GameManaged)netstandard.dll" Private="false" />
+    <Reference Include="$(GameManaged)System.dll" Private="false" />
+    <Reference Include="$(GameManaged)System.Core.dll" Private="false" />
+    <Reference Include="$(GameManaged)Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(GameManaged)Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(GameManaged)PlayMaker.dll" Private="false" />
+    <Reference Include="$(GameManaged)Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(GameManaged)Unity.ResourceManager.dll" Private="false" />
+    <Reference Include="$(GameManaged)Unity.Addressables.dll" Private="false" />
+    <Reference Include="$(GameManaged)Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(GameManaged)Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(GameManaged)TeamCherry.*.dll" Private="false" />
+    <Reference Include="$(GameManaged)UnityEngine.dll" Private="false" />
+    <Reference Include="$(GameManaged)UnityEngine.*.dll" Private="false" />
+  </ItemGroup>
+</Project>
