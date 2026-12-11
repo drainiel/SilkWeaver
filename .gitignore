@@ -20,12 +20,15 @@ BepInEx/
 # --- Ported mod sources ---------------------------------------------------
 # SilkWeaver/BossRushNative/src/ holds a locally decompiled and adapted copy
 # of a third-party mod. Everything in it is ignored by default; only the
-# original shim files under Compat/ are tracked.
+# original files are tracked: the shims under Compat/ and BossRush/Bootstrap.cs.
 SilkWeaver/BossRushNative/src/*
 !SilkWeaver/BossRushNative/src/Compat/
 SilkWeaver/BossRushNative/src/Compat/*
 !SilkWeaver/BossRushNative/src/Compat/BepInExShim.cs
 !SilkWeaver/BossRushNative/src/Compat/HarmonyShim.cs
+!SilkWeaver/BossRushNative/src/BossRush/
+SilkWeaver/BossRushNative/src/BossRush/*
+!SilkWeaver/BossRushNative/src/BossRush/Bootstrap.cs
 
 # --- OS / IDE -------------------------------------------------------------
 .DS_Store

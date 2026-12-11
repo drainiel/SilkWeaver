@@ -32,7 +32,7 @@ SilkWeaver moves all of that work to build time. Its output is an ordinary manag
 5. **Verify.** A stack-depth verifier walks every woven and merged method body, across all branches and exception handlers, and fails the run on any imbalance.
 6. **Write** `output/Assembly-CSharp.dll`.
 
-Loading is static too. Instead of the BepInEx chainloader, a prefix woven into `GameManager.Awake` creates the plugin's `GameObject`.
+Loading is static too. Instead of the BepInEx chainloader, `BossRush/Bootstrap.cs` supplies a prefix that is woven into `GameManager.Awake` and creates the plugin's `GameObject`. The weaver also reuses the `Exception` and `Debug.LogError` references from the `try` / `catch` in `Bootstrap.Init()` for its own exception isolation, so keep that block intact.
 
 The last step is manual: copy the woven assembly into the game bundle and re-sign the bundle with `codesign`. Replacing a file inside a `.app` breaks the bundle's signature seal (`codesign --verify` reports "a sealed resource is missing or invalid"), and an ad-hoc signature makes it consistent again.
 
@@ -46,9 +46,10 @@ SilkWeaver/
     BossRushNative.csproj        builds the ported mod against input/Managed
     src/Compat/BepInExShim.cs    BepInEx stand-in
     src/Compat/HarmonyShim.cs    Harmony stand-in and the weaver's own attributes
+    src/BossRush/Bootstrap.cs    chainloader stand-in, woven into GameManager.Awake
 ```
 
-These folders are created locally, are git-ignored and are never committed: `input/` (game assemblies and the mod DLL), `decompiled/`, everything in `SilkWeaver/BossRushNative/src/` except `Compat/`, `build/` and `output/`.
+These are created locally, are git-ignored and are never committed: `input/` (game assemblies and the mod DLL), `decompiled/`, `build/`, `output/`, and everything in `SilkWeaver/BossRushNative/src/` except `Compat/` and `BossRush/Bootstrap.cs`.
 
 ## Prerequisites
 
@@ -85,12 +86,12 @@ cp /path/to/BossRush.dll input/BossRush.dll
 ilspycmd -p -o decompiled/BossRush input/BossRush.dll
 ```
 
-**3. Port the mod source.** Copy the decompiled `.cs` files and resource files into `SilkWeaver/BossRushNative/src/`, next to `Compat/`, then adapt them until the project compiles:
+**3. Port the mod source.** Copy the decompiled `.cs` files and resource files into `SilkWeaver/BossRushNative/src/`, keeping their folders. The repository already provides `Compat/` and `BossRush/Bootstrap.cs` there, and the decompiled files go alongside them without replacing either. Then adapt the mod's files until the project compiles:
 
 - Replace `using BepInEx…;` and `using HarmonyLib;` with `using BossRush.Compat;`.
-- Remove the run-time Harmony calls (`new Harmony(...)`, `PatchAll`, `UnpatchSelf`). Expose `BossRush.Isolation.MenuOn` and `BossRush.Isolation.RunOn` as static `bool` properties instead. They are the default gates: `MenuOn` for patch classes in `BossRush.Menu` and `BossRush.Patches`, `RunOn` for everything else.
+- Remove the run-time Harmony calls (`new Harmony(...)`, `PatchAll`, `UnpatchSelf`) and back `BossRush.Isolation.MenuOn` and `BossRush.Isolation.RunOn` with plain `bool` fields. They are the default gates: `MenuOn` for patch classes in `BossRush.Menu` and `BossRush.Patches`, `RunOn` for everything else.
 - Give every patch class an explicit target with `[HarmonyPatch(typeof(T), "Method")]`, which may be repeated. Use `[HarmonyPatchAllDerived]` where the original used `TargetMethods()`, and `[StaticCallRedirect]` in place of a transpiler.
-- Add a static class `BossRush.Bootstrap`, marked `[HarmonyPatch(typeof(GameManager), "Awake")]` and `[Ungated]`, whose prefix creates a persistent `GameObject` carrying the plugin component. It needs an `Init()` method containing a `try` / `catch (Exception)` that calls `Debug.LogError`; the weaver reuses those two references for its own exception isolation.
+- Add a public `Plugin.EnsureInitialized()` that runs the body of `Awake()` once. `Bootstrap.cs` calls it right after creating the plugin's `GameObject`; `Bootstrap.cs` itself needs no changes.
 - Fix decompiler artifacts.
 
 This step is manual and is most of the work.
